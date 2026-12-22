@@ -1,0 +1,11 @@
+@import "tailwindcss";
+p{
+  margin:0;
+  padding:0
+}
+body{
+  background: hwb(0 12% 88%);
+}
+#root{
+  height: 100dvh;
+}
