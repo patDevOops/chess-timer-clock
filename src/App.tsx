@@ -12,7 +12,7 @@ function App() {
       ms: 5 * 60 * 1000
     }, {
       id: 'player2',
-      ms: 10000//5 * 60 * 1000
+      ms: 60_000//5 * 60 * 1000
     }
   ])
   const [flagged,setFlagged]=useState(null)
@@ -49,7 +49,7 @@ function App() {
     const player=players.find((player)=>
       player.id===currentTurn
     )
-    if(player?.ms<=0){
+    if(player?.ms<0){
       clearInterval(intervalId)
       setFlagged(player.id)
       setPlayers(prev=> prev.map((a)=>{
@@ -62,7 +62,10 @@ function App() {
          return a
       }))
     }
-    console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("mm:ss"))
+    //1s = 1000ms
+    //1m = 60s
+    //1m = 60_000ms
+    console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("H:mm:ss.SSS").slice(0,-1))
   }, [players])
   
   useEffect(()=>{
