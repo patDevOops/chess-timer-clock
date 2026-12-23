@@ -3,12 +3,13 @@ import { Time } from './components/Time';
 import { Menu } from './Menu';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc'
-import './App.css'
+import './App.css';
+
 dayjs.extend(utc)
-export type PlayerId='player1'|'player2'|null
-export type Players={
-  id:'player1'|'player2';
-  ms:number;
+export type PlayerId = 'player1' | 'player2' | null
+export type Players = {
+  id: 'player1' | 'player2';
+  ms: number;
 }
 function App() {
   const [players, setPlayers] = useState<Players[]>([
@@ -20,24 +21,20 @@ function App() {
       ms: 60_000//5 * 60 * 1000
     }
   ])
-  const [flagged,setFlagged]=useState<PlayerId>(null)
-  const [currentTurn,setCurrentTurn] = useState<PlayerId>(null)
-  const [intervalId, setIntervalId] = useState<string|null>(null)
-  const pressClock = (player: string) => {
-    
-    //stop working when player got flagged down
-    if(flagged)return;
-    //handle doble press clock
-    if (currentTurn && currentTurn !== player) return;
-    
-    const newTurn:Players = players.find(a => player !== a.id)
-   setCurrentTurn(newTurn.id)
+  const [flagged, setFlagged] = useState<PlayerId>(null)
+  const [currentTurn, setCurrentTurn] = useState<PlayerId>(null)
+  const [intervalId, setIntervalId] = useState<string | null>(null)
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const startTimer = (player) => {
+    const newTurn: Players = players.find(a => player !== a.id)
+    setCurrentTurn(newTurn?.id)
     const timeMs = newTurn.ms + Date.now()
 
     clearInterval(intervalId)
-    
+
     setIntervalId(setInterval(() => {
-      
+
       setPlayers(prev => prev.map((a) => {
         if (a.id !== player) {
           return ({
@@ -49,23 +46,33 @@ function App() {
       }))
     }, 50))
   }
-  
+
+  const pressClock = (player: string) => {
+    //stop working when player got flagged down
+    if (flagged) return;
+    setIsPlaying(true)
+    //handle doble press clock
+    if (currentTurn && currentTurn !== player) return;
+
+    startTimer(player)
+  }
+
   useEffect(() => {
-    const player:Players=players.find((player)=>
-      player.id===currentTurn
+    const player: Players = players.find((player) =>
+      player.id === currentTurn
     )
     //if time become 0s stop timer and set who is flagged down
-    if(player?.ms<0){
+    if (player?.ms < 0) {
       clearInterval(intervalId)
       setFlagged(player.id)
-      setPlayers(prev=> prev.map((a)=>{
-        if(player?.id===a.id){
-          return{
+      setPlayers(prev => prev.map((a) => {
+        if (player?.id === a.id) {
+          return {
             ...a,
-            ms:0
+            ms: 0
           }
         }
-         return a
+        return a
       }))
     }
     //1s = 1000ms
@@ -73,15 +80,29 @@ function App() {
     //1m = 60_000ms
     /*console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("H:mm:ss.SSS").slice(0,-1))*/
   }, [players])
+
+  useEffect(() => {
+    if (flagged) {
+      setIsplaying(false)
+    }
+  }, [flagged])
   
-  useEffect(()=>{
-    console.log(flagged)
-  },[flagged])
+  useEffect(() => {
+    if (!isPlaying) {
+      clearInterval(intervalId)
+    } else {
+      const resumePlayer = players.find(a =>
+        a.id !== currentTurn
+      ).id
+
+      startTimer(resumePlayer)
+    }
+  }, [isPlaying])
   return (
     <div className='flex h-full flex-col'>
-      <Time player={players[0]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged}/>
-      <Menu />
-      <Time player={players[1]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged}/>
+      <Time player={players[0]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged} />
+      <Menu isPlaying={isPlaying} setIsPlaying={setIsPlaying} flagged={flagged} />
+      <Time player={players[1]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged} />
     </div>
   )
 }
