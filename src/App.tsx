@@ -19,6 +19,7 @@ function App() {
   const [currentTurn,setCurrentTurn] = useState(null)
   const [intervalId, setIntervalId] = useState(null)
   const pressClock = (player: string) => {
+    
     //stop working when player got flagged down
     if(flagged)return;
     //handle doble press clock
@@ -29,6 +30,7 @@ function App() {
     const timeMs = newTurn.ms + Date.now()
 
     clearInterval(intervalId)
+    
     setIntervalId(setInterval(() => {
       
       setPlayers(prev => prev.map((a) => {
@@ -48,8 +50,17 @@ function App() {
       player.id===currentTurn
     )
     if(player?.ms<=0){
-      setFlagged(player.id)
       clearInterval(intervalId)
+      setFlagged(player.id)
+      setPlayers(prev=> prev.map((a)=>{
+        if(player?.id===a.id){
+          return{
+            ...a,
+            ms:0
+          }
+        }
+         return a
+      }))
     }
     console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("mm:ss"))
   }, [players])
@@ -59,9 +70,9 @@ function App() {
   },[flagged])
   return (
     <div className='flex h-full flex-col'>
-      <Time position='up' player={players[0]} pressClock={pressClock} />
+      <Time player={players[0]} pressClock={pressClock} />
       <Menu />
-      <Time position={null} player={players[1]} pressClock={pressClock} />
+      <Time player={players[1]} pressClock={pressClock} />
     </div>
   )
 }
