@@ -5,8 +5,13 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc'
 import './App.css'
 dayjs.extend(utc)
+export type PlayerId='player1'|'player2'|null
+export type Players={
+  id:'player1'|'player2';
+  ms:number;
+}
 function App() {
-  const [players, setPlayers] = useState([
+  const [players, setPlayers] = useState<Players[]>([
     {
       id: 'player1',
       ms: 5 * 60 * 1000
@@ -15,9 +20,9 @@ function App() {
       ms: 60_000//5 * 60 * 1000
     }
   ])
-  const [flagged,setFlagged]=useState(null)
-  const [currentTurn,setCurrentTurn] = useState(null)
-  const [intervalId, setIntervalId] = useState(null)
+  const [flagged,setFlagged]=useState<PlayerId>(null)
+  const [currentTurn,setCurrentTurn] = useState<PlayerId>(null)
+  const [intervalId, setIntervalId] = useState<string|null>(null)
   const pressClock = (player: string) => {
     
     //stop working when player got flagged down
@@ -25,7 +30,7 @@ function App() {
     //handle doble press clock
     if (currentTurn && currentTurn !== player) return;
     
-    const newTurn = players.find(a => player !== a.id)
+    const newTurn:Players = players.find(a => player !== a.id)
    setCurrentTurn(newTurn.id)
     const timeMs = newTurn.ms + Date.now()
 
@@ -46,7 +51,7 @@ function App() {
   }
   
   useEffect(() => {
-    const player=players.find((player)=>
+    const player:Players=players.find((player)=>
       player.id===currentTurn
     )
     //if time become 0s stop timer and set who is flagged down
