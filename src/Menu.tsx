@@ -5,7 +5,7 @@ import { IoSettingsOutline } from "react-icons/io5";
 export function Menu() {
   
   return (
-    <div className='flex justify-evenly bg-[#676767] p-2' >
+    <div className='flex justify-evenly bg-[#676767] px-2 py-3' >
       <span>
         <IoSettingsOutline
           color="white"

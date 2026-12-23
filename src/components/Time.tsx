@@ -1,8 +1,10 @@
 import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc'
+import utc from 'dayjs/plugin/utc';
+import { GrFlagFill } from "react-icons/gr";
 
 dayjs.extend(utc)
-export function Time({ player, pressClock }) {
+export function Time({ player, pressClock ,currentTurn,flagged}) {
+  console.log('curr',currentTurn)
   const FormatTime = () => {
     if (player.ms < 59_999) {
       return (
@@ -38,8 +40,11 @@ export function Time({ player, pressClock }) {
       onClick={() => {
         pressClock(player.id)
       }}
-      className='flex items-center h-full justify-center'>
-      <div className={`text-[#e4e1e1] font-arial text-9xl flex ${player.id === 'player1' && 'clock-up'}`}>
+      className={`flex relative items-center h-full justify-center ${currentTurn===player.id&&'bg-[#806d6d]'} ${flagged===player.id&&'bg-[#ef5454]'} ${player.id === 'player1' && 'clock-up'}`}>
+      {flagged===player.id&&<div className="absolute top-3">
+        <GrFlagFill size="80" color="#e4e1e1"/>
+      </div>}
+      <div className={`text-[#e4e1e1] font-arial text-9xl flex`}>
         <FormatTime/>
       </div>
     </div>

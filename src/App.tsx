@@ -49,6 +49,7 @@ function App() {
     const player=players.find((player)=>
       player.id===currentTurn
     )
+    //if time become 0s stop timer and set who is flagged down
     if(player?.ms<0){
       clearInterval(intervalId)
       setFlagged(player.id)
@@ -65,7 +66,7 @@ function App() {
     //1s = 1000ms
     //1m = 60s
     //1m = 60_000ms
-    console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("H:mm:ss.SSS").slice(0,-1))
+    /*console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("H:mm:ss.SSS").slice(0,-1))*/
   }, [players])
   
   useEffect(()=>{
@@ -73,9 +74,9 @@ function App() {
   },[flagged])
   return (
     <div className='flex h-full flex-col'>
-      <Time player={players[0]} pressClock={pressClock} />
+      <Time player={players[0]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged}/>
       <Menu />
-      <Time player={players[1]} pressClock={pressClock} />
+      <Time player={players[1]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged}/>
     </div>
   )
 }
