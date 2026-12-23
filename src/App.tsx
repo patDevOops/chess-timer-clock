@@ -15,19 +15,22 @@ function App() {
       ms: 10000//5 * 60 * 1000
     }
   ])
-  const [nextTurn, setNextTurn] = useState(null)
+  const [flagged,setFlagged]=useState(null)
+  const [currentTurn,setCurrentTurn] = useState(null)
   const [intervalId, setIntervalId] = useState(null)
   const pressClock = (player: string) => {
+    //stop working when player got flagged down
+    if(flagged)return;
     //handle doble press clock
-    if (nextTurn && nextTurn !== player) return;
+    if (currentTurn && currentTurn !== player) return;
     
     const newTurn = players.find(a => player !== a.id)
-    setNextTurn(newTurn.id)
+   setCurrentTurn(newTurn.id)
     const timeMs = newTurn.ms + Date.now()
 
     clearInterval(intervalId)
     setIntervalId(setInterval(() => {
-      if(m)
+      
       setPlayers(prev => prev.map((a) => {
         if (a.id !== player) {
           return ({
@@ -41,9 +44,19 @@ function App() {
   }
   
   useEffect(() => {
-    
-    console.log(dayjs.utc(players[1].ms).format("mm:ss"))
+    const player=players.find((player)=>
+      player.id===currentTurn
+    )
+    if(player?.ms<=0){
+      setFlagged(player.id)
+      clearInterval(intervalId)
+    }
+    console.log(dayjs.utc(players[currentTurn=='player1'?0:1].ms).format("mm:ss"))
   }, [players])
+  
+  useEffect(()=>{
+    console.log(flagged)
+  },[flagged])
   return (
     <div className='flex h-full flex-col'>
       <Time position='up' player={players[0]} pressClock={pressClock} />
