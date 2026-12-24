@@ -18,7 +18,7 @@ function App() {
       ms: 5 * 60 * 1000
     }, {
       id: 'player2',
-      ms: 60_000//5 * 60 * 1000
+      ms: 1000//5 * 60 * 1000
     }
   ])
   const [flagged, setFlagged] = useState<PlayerId>(null)
@@ -83,7 +83,7 @@ function App() {
 
   useEffect(() => {
     if (flagged) {
-      setIsplaying(false)
+      setIsPlaying(false)
     }
   }, [flagged])
   
