@@ -20,24 +20,39 @@ function BulletIcon() {
   );
 }
 
-export function TimeControlMenu({ isShowTimeMenu, setIsShowTimeMenu }) {
+export function TimeControlMenu({ isShowTimeMenu, setIsShowTimeMenu,selectTimeCtr }) {
   return (
     <Dialog
       open={isShowTimeMenu} onClose={() => { setIsShowTimeMenu(false) }}>
       <div className="fixed inset-0 bg-black/10">
         <DialogPanel className="rounded-lg absolute top-[60px] bottom-[60px] right-[50px] left-[50px] bg-[#676767] overflow-scroll">
           <div className="text-[#f5a308] font-semibold">
-            <div className="p-4 flex gap-4 hover:bg-[#898989]">
+            <div 
+              onClick={()=>{
+                selectTimeCtr(5_400_000)
+              }}
+              className="p-4 flex gap-4 hover:bg-[#898989]">
               <LuTurtle className="mr-3" size='20'/>
               <span>Classical</span> <span>1h+30</span>
             </div>
-            <div className="p-4 flex gap-4 hover:bg-[#898989]">
+            
+            <div 
+              onClick={()=>{
+                selectTimeCtr(1_800_000)
+              }}
+              className="p-4 flex gap-4 hover:bg-[#898989]">
               <LuTurtle className="mr-3" size='20'/>
               <span>Classical</span> <span>30m+0</span>
             </div>
-            <div className="p-4 flex gap-4 hover:bg-[#898989]">
+            
+            <div 
+              onClick={()=>{
+                selectTimeCtr(5_400_000)
+              }}
+              className="p-4 flex gap-4 hover:bg-[#898989]">
               <GiRabbit className="mr-3" size='20'/><span>Rapid</span> <span>15m+10</span>
             </div>
+            
             <div className="p-4 flex gap-4 hover:bg-[#898989]">
               <GiRabbit className="mr-3" size='20'/><span>Rapid</span> <span>15m+0</span>
             </div>

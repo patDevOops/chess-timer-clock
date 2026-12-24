@@ -12,19 +12,33 @@ export type Players = {
   ms: number;
 }
 function App() {
+
   const [players, setPlayers] = useState<Players[]>([
     {
       id: 'player1',
-      ms: 5 * 60 * 1000
+      ms: 5 * 60 * 1000,
+      increment: 1000,
     }, {
       id: 'player2',
-      ms: 1000//5 * 60 * 1000
+      ms: 1000,//5 * 60 * 1000
+      increment: 1000
     }
   ])
   const [flagged, setFlagged] = useState<PlayerId>(null)
   const [currentTurn, setCurrentTurn] = useState<PlayerId>(null)
   const [intervalId, setIntervalId] = useState<string | null>(null)
   const [isPlaying, setIsPlaying] = useState(false);
+
+  const selectTimeCtr = (time: number | numer[]) => {
+    if (typeof time === 'number') {
+      setPlayers(players.map(a => { return { ...a, ms: time } }))
+    } else {
+      //if custom time ctr
+      setPlayers(players.map((a, i) => {
+        return ({ ...a, ms: time[i] })
+      }))
+    }
+  }
 
   const startTimer = (player) => {
     const newTurn: Players = players.find(a => player !== a.id)
@@ -53,7 +67,14 @@ function App() {
     setIsPlaying(true)
     //handle doble press clock
     if (currentTurn && currentTurn !== player) return;
+    //add increment
 
+    setPlayers(prev => prev.map((a) => {
+      if (player === a.id) {
+        return { ...a, ms: a.ms + a.increment }
+      }
+      return a
+    }))
     startTimer(player)
   }
 
@@ -86,7 +107,7 @@ function App() {
       setIsPlaying(false)
     }
   }, [flagged])
-  
+
   useEffect(() => {
     if (!isPlaying) {
       clearInterval(intervalId)
@@ -101,7 +122,7 @@ function App() {
   return (
     <div className='flex h-full flex-col'>
       <Time player={players[0]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged} />
-      <Menu isPlaying={isPlaying} setIsPlaying={setIsPlaying} flagged={flagged} />
+      <Menu isPlaying={isPlaying} setIsPlaying={setIsPlaying} flagged={flagged} selectTimeCtr={selectTimeCtr} />
       <Time player={players[1]} pressClock={pressClock} currentTurn={currentTurn} flagged={flagged} />
     </div>
   )

@@ -5,12 +5,12 @@ import { FaRegClock } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
 import {TimeControlMenu}from'./TimeControlMenu';
 
-export function Menu({isPlaying,setIsPlaying,flagged}) {
+export function Menu({isPlaying,setIsPlaying,flagged,selectTimeCtr}) {
   const [isShowTimeMenu,setIsShowTimeMenu]=useState<boolean>(false);
   
   return (
     <>
-      <TimeControlMenu isShowTimeMenu={isShowTimeMenu} setIsShowTimeMenu={setIsShowTimeMenu}/>
+      <TimeControlMenu isShowTimeMenu={isShowTimeMenu} setIsShowTimeMenu={setIsShowTimeMenu} selectTimeCtr={selectTimeCtr}/>
       <div className='flex justify-evenly bg-[#676767] px-2 py-3' >
       <span>
         <IoSettingsOutline
