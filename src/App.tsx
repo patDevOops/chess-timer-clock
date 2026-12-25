@@ -10,7 +10,9 @@ export type PlayerId = 'player1' | 'player2' | null
 export type Players = {
   id: 'player1' | 'player2';
   ms: number;
+  increment: number
 }
+export type TimeCtr = { ms: number, increment: number }
 function App() {
 
   const [players, setPlayers] = useState<Players[]>([
@@ -26,21 +28,21 @@ function App() {
   ])
   const [flagged, setFlagged] = useState<PlayerId>(null)
   const [currentTurn, setCurrentTurn] = useState<PlayerId>(null)
-  const [intervalId, setIntervalId] = useState<string | null>(null)
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [intervalId, setIntervalId] = useState<number | null>(null)
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-  const selectTimeCtr = (time: number | numer[]) => {
-    if (typeof time === 'number') {
-      setPlayers(players.map(a => { return { ...a, ms: time } }))
+  const selectTimeCtr = (time: TimeCtr | TimeCtr[]) => {
+    if (!Array.isArray(time)) {
+      setPlayers(players.map(a => { return { ...a, ms: time.ms, increment: time.increment } }))
     } else {
       //if custom time ctr
       setPlayers(players.map((a, i) => {
-        return ({ ...a, ms: time[i] })
+        return ({ ...a, ms: time[i].ms, incremnt: time[i].increment })
       }))
     }
   }
 
-  const startTimer = (player) => {
+  const startTimer = (player:string) => {
     const newTurn: Players = players.find(a => player !== a.id)
     setCurrentTurn(newTurn?.id)
     const timeMs = newTurn.ms + Date.now()
@@ -127,5 +129,4 @@ function App() {
     </div>
   )
 }
-
 export default App
