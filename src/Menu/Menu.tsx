@@ -4,14 +4,21 @@ import { IoMdPause } from "react-icons/io";
 import { FaRegClock } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
 import {TimeControlMenu}from'./TimeControlMenu';
+import type { PlayerId, TimeCtrType } from '../App';
 
-export function Menu({isPlaying,setIsPlaying,flagged,selectTimeCtr}) {
+type MenuProps = {
+  isPlaying:boolean;
+  setIsPlaying:(val:boolean)=>void;
+  flagged:PlayerId;
+  selectTimeCtr:(time: TimeCtrType | TimeCtrType[])=>void;
+}
+export function Menu({isPlaying,setIsPlaying,flagged,selectTimeCtr}:MenuProps) {
   const [isShowTimeMenu,setIsShowTimeMenu]=useState<boolean>(false);
   
   return (
     <>
       <TimeControlMenu isShowTimeMenu={isShowTimeMenu} setIsShowTimeMenu={setIsShowTimeMenu} selectTimeCtr={selectTimeCtr}/>
-      <div className='flex justify-evenly bg-[#676767] px-2 py-3' >
+      <div className='flex justify-evenly bg-[#676767] px-2 py-4' >
       <span>
         <IoSettingsOutline
           color="white"

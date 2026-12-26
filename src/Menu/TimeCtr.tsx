@@ -3,6 +3,14 @@ import utc from 'dayjs/plugin/utc';
 import { LuTurtle } from "react-icons/lu";
 import { GiRabbit } from "react-icons/gi";
 import { BsFillLightningFill } from "react-icons/bs";
+import type { TimeCtrsType } from './TimeControlMenu';
+import type { TimeCtrType } from '../App';
+type TimeCtrProps ={
+  timeCtr:TimeCtrsType;
+  selectTimeCtr:(time: TimeCtrType | TimeCtrType[])=>void;
+  setIsShowTimeMenu:(val:boolean)=>void;
+}
+
 function BulletIcon() {
   return (
     <svg
@@ -20,7 +28,7 @@ function BulletIcon() {
 }
 dayjs.extend(utc)
 
-export function TimeCtr({ timeCtr,selectTimeCtr,setIsShowTimeMenu }) {
+export function TimeCtr({ timeCtr,selectTimeCtr,setIsShowTimeMenu }:TimeCtrProps) {
   const FormatTime = ()=>{
     if(timeCtr.ms<59_000){
       return`${dayjs.utc(timeCtr.ms).format('s')}s+${timeCtr.i/1000}`
@@ -37,6 +45,8 @@ export function TimeCtr({ timeCtr,selectTimeCtr,setIsShowTimeMenu }) {
     if(timeCtr.type==='Rapid'){
       return(<GiRabbit className="mr-3" size='20' />)
     }
+    if(timeCtr.type==='Ultra Bullet'||timeCtr.type==='Bullet')
+    return(<BulletIcon/>);
     return(<BsFillLightningFill className="mr-3" size='20' />)
   }
   return (
@@ -47,7 +57,7 @@ export function TimeCtr({ timeCtr,selectTimeCtr,setIsShowTimeMenu }) {
       }}
       className="p-4 flex gap-4 hover:bg-[#898989]">
       <RenderIcon/>
-      <span>{timeCtr.type}</span> <span><FormatTime/></span>
+      <span className="text-[#e4e1e1]">{timeCtr.type}</span> <span className="text-[#e4e1e1]"><FormatTime/></span>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import {FormatTime}from'./FormatTime';
 import type { Players, PlayerId } from '../App';
 type TimeProps = {
   player: Players;
-  pressClock: (player: 'player1|player2') => void;
+  pressClock: (player:PlayerId) => void;
   currentTurn: PlayerId;
   flagged: PlayerId;
 }
