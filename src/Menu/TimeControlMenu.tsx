@@ -9,6 +9,8 @@ type TimeControlMenuProps = {
   isShowTimeMenu: boolean;
   setIsShowTimeMenu: (val: boolean) => void;
   selectTimeCtr: (time: TimeCtrType | TimeCtrType[]) => void;
+  setIsShowCustomTime: (val: boolean) => void;
+  isShowCustomTime: (val: boolean) => void;
 };
 export type TimeCtrsType = {
   id: string;
@@ -20,6 +22,8 @@ export function TimeControlMenu({
   isShowTimeMenu,
   setIsShowTimeMenu,
   selectTimeCtr,
+  setIsShowCustomTime,
+  isShowCustomTime
 }: TimeControlMenuProps) {
   const [timeCtrs, setTimeCtrs] = useState<TimeCtrsType[]>([
     {
@@ -139,7 +143,10 @@ export function TimeControlMenu({
                 />
               );
             })}
-            <div className="p-4 flex gap-4 hover:bg-[#898989]">
+            <div onClick={() => {
+              setIsShowCustomTime(true)
+              setIsShowTimeMenu(false)
+            }} className="p-4 flex gap-4 hover:bg-[#898989]">
               <AiOutlineBars className=" mr-3" size="20" />
               <span className="text-[#e4e1e1]">Custom</span>
             </div>

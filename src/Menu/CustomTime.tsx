@@ -2,10 +2,8 @@ import { useState } from "react";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { Dialog, DialogPanel } from "@headlessui/react";
-import { FaArrowUp } from "react-icons/fa";
 import { FaArrowDownLong } from "react-icons/fa6";
 import { FaArrowUpLong } from "react-icons/fa6";
-import { FaArrowDown } from "react-icons/fa";
 
 dayjs.extend(utc);
 type TimeCtrFormType = {
@@ -15,8 +13,7 @@ type TimeCtrFormType = {
   increment?: number | "";
 };
 type TimeType = "hours" | "minutes" | "seconds" | "increment";
-export function CustomTime() {
-  const [isShowCustomTime, setIsShowCustomTime] = useState(true);
+export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime }) {
   const [timeCtrForms, setTimeCtrForms] = useState<TimeCtrFormType>({
     hours: 0,
     minutes: 0,
@@ -134,6 +131,27 @@ export function CustomTime() {
     return `${time.hours ? time.hours + " h" : ""} ${time.minutes + " min"} ${!time.hours ? time.seconds + " sec" : ""}`;
   };
 
+  const proceed = () => {
+    const { hours, minutes, seconds, increment } = timeCtrForms;
+    
+    const hours2 = timeCtrForms2.hours;
+    const minutes2 = timeCtrForms2.minutes;
+    const seconds2 =timeCtrForms2.seconds;
+    const increment2 =timeCtrForms2.increment;
+    
+    const ms = (hours ? hours * 3_600_000 : 0) + (minutes ? minutes * 60_000 : 0) + (seconds ? seconds * 1000 : 0);
+    const ms2 = (hours2 ? hours2 * 3_600_000 : hours2) + (minutes2 ? minutes2 * 60_000 : 0) + (seconds2 ? seconds2 * 1000 : 0);
+    console.log('minutes2',minutes2)
+    console.log('ms', ms, 'ms2', ms2)
+    if (!ms || !ms2) {
+      console.log('Please Specify A Time')
+      return
+    }
+
+    selectTimeCtr([{ ms, increment: increment ? increment : 0 }, { ms: ms2, increment: increment2 ? increment2 : 0 }])
+    setIsShowCustomTime(false)
+  }
+
   return (
     <Dialog
       open={isShowCustomTime}
@@ -141,7 +159,7 @@ export function CustomTime() {
         setIsShowCustomTime(false);
       }}
     >
-      <div className="fixed inset-0 bg-black/10">
+      <div className="fixed inset-0 bg-black/20">
         <DialogPanel className="absolute bottom-0 top-[30dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
           <div className="player1 h-[40%] bg-[#605e5eda] rounded-2xl p-2 flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -214,7 +232,7 @@ export function CustomTime() {
 
           <div className="h-[15%] flex text-(--text-white) bg-[#605e5eda] absolute bottom-0 left-0 right-0 gap-3 items-center justify-between">
             <button className="w-[40%] mx-2 py-2 border border-[#bdbbbb] rounded-lg">Reset</button>
-            <button className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2">Done</button>
+            <button onClick={proceed} className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2">Done</button>
           </div>
         </DialogPanel>
       </div>

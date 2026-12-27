@@ -15,11 +15,11 @@ type MenuProps = {
 }
 export function Menu({isPlaying,setIsPlaying,flagged,selectTimeCtr}:MenuProps) {
   const [isShowTimeMenu,setIsShowTimeMenu]=useState<boolean>(false);
-  
+  const [isShowCustomTime, setIsShowCustomTime] = useState(false);
   return (
     <>
-      <TimeControlMenu isShowTimeMenu={isShowTimeMenu} setIsShowTimeMenu={setIsShowTimeMenu} selectTimeCtr={selectTimeCtr}/>
-      <CustomTime/>
+      <TimeControlMenu setIsShowCustomTime={setIsShowCustomTime} isShowCustomTime={isShowCustomTime} isShowTimeMenu={isShowTimeMenu} setIsShowTimeMenu={setIsShowTimeMenu} selectTimeCtr={selectTimeCtr}/>
+      <CustomTime setIsShowCustomTime={setIsShowCustomTime} isShowCustomTime={isShowCustomTime} selectTimeCtr={selectTimeCtr}/>
       <div className='flex justify-evenly bg-[#676767] px-2 py-4' >
       <span>
         <IoSettingsOutline
