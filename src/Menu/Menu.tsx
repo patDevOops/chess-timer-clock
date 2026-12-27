@@ -4,6 +4,7 @@ import { IoMdPause } from "react-icons/io";
 import { FaRegClock } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
 import {TimeControlMenu}from'./TimeControlMenu';
+import { CustomTime } from './CustomTime';
 import type { PlayerId, TimeCtrType } from '../App';
 
 type MenuProps = {
@@ -18,6 +19,7 @@ export function Menu({isPlaying,setIsPlaying,flagged,selectTimeCtr}:MenuProps) {
   return (
     <>
       <TimeControlMenu isShowTimeMenu={isShowTimeMenu} setIsShowTimeMenu={setIsShowTimeMenu} selectTimeCtr={selectTimeCtr}/>
+      <CustomTime/>
       <div className='flex justify-evenly bg-[#676767] px-2 py-4' >
       <span>
         <IoSettingsOutline

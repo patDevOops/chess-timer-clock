@@ -37,7 +37,7 @@ function App() {
     } else {
       //if custom time ctr
       setPlayers(players.map((a, i) => {
-        return ({ ...a, ms: time[i].ms, incremnt: time[i].increment })
+        return ({ ...a, ms: time[i].ms, increment: time[i].increment })
       }))
     }
   }

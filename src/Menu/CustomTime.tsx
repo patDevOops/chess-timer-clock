@@ -1,0 +1,223 @@
+import { useState } from "react";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import { Dialog, DialogPanel } from "@headlessui/react";
+import { FaArrowUp } from "react-icons/fa";
+import { FaArrowDownLong } from "react-icons/fa6";
+import { FaArrowUpLong } from "react-icons/fa6";
+import { FaArrowDown } from "react-icons/fa";
+
+dayjs.extend(utc);
+type TimeCtrFormType = {
+  hours: number | "";
+  minutes: number | "";
+  seconds: number | "";
+  increment?: number | "";
+};
+type TimeType = "hours" | "minutes" | "seconds" | "increment";
+export function CustomTime() {
+  const [isShowCustomTime, setIsShowCustomTime] = useState(true);
+  const [timeCtrForms, setTimeCtrForms] = useState<TimeCtrFormType>({
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    increment: 0,
+  });
+  const [timeCtrForms2, setTimeCtrForms2] = useState<TimeCtrFormType>({
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    increment: 0,
+  });
+  const timeTypes: TimeType[] = ["hours", "minutes", "seconds"];
+  const inputForm = (event: React.ChangeEvent<HTMLInputElement>) => {
+    let name = event.target.name;
+    let value = Number(event.target.value);
+    let type = event.target.type;
+    if (!value && event.target.value !== "") return;
+    if (value > 59 && name !== "increment") return;
+    if (type === "player2") {
+      setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
+    } else {
+      setTimeCtrForms((prev) => ({ ...prev, [name]: value ? value : "" }));
+    }
+  };
+
+  const clickDecInc = (type: TimeType, player: string, action: string) => {
+    const value =
+      player === "player2" ? timeCtrForms2[type] : timeCtrForms[type];
+    console.log(value);
+    if (player === "player2") {
+      if (value === 0 || value === "") {
+        setTimeCtrForms2((prev) => ({
+          ...prev,
+          [type]: action === "increase" ? 1 : 59,
+        }));
+        return;
+      }
+      if (type !== "increment" && value! >= 59) {
+        setTimeCtrForms2((prev) => ({
+          ...prev,
+          [type]: action === "increase" ? 0 : value! - 1,
+        }));
+        return;
+      }
+      setTimeCtrForms2((prev) => ({
+        ...prev,
+        [type]: action === "increase" ? value! + 1 : value! - 1,
+      }));
+    } else {
+      if (value === 0 || value === "") {
+        setTimeCtrForms((prev) => ({
+          ...prev,
+          [type]: action === "increase" ? 1 : 59,
+        }));
+        return;
+      }
+      if (type !== "increment" && value === 59) {
+        setTimeCtrForms((prev) => ({
+          ...prev,
+          [type]: action === "increase" ? 0 : value - 1,
+        }));
+        return;
+      }
+      setTimeCtrForms((prev) => ({
+        ...prev,
+        [type]: action === "increase" ? value + 1 : value - 1,
+      }));
+    }
+  };
+  const TimeFormElem = ({
+    type,
+    player,
+  }: {
+    type: TimeType;
+    player: string;
+  }) => {
+    return (
+      <div className="w-[30%]">
+        <p className="text-[#e4e1e1] text-[0.86rem] text-center">
+          {type.charAt(0).toUpperCase() + type.slice(1)}
+        </p>
+        <div className="flex">
+          <button
+            onClick={() => {
+              clickDecInc(type, player, "decrease");
+            }}
+            className="bg-[#757575] text-[#e4e1e1] p-1 px-1.5 w-[35%] rounded-l-lg font-semibold text-[1.1rem] active:bg-[#8a8888] cursor-pointer"
+          >
+            -
+          </button>
+          <input
+            onChange={inputForm}
+            name={type}
+            type={player}
+            value={
+              player === "player2" ? timeCtrForms2[type] : timeCtrForms[type]
+            }
+            className="w-[30%] bg-[#514e4e] text-center text-white font-bold"
+          />
+          <button
+            onClick={() => {
+              clickDecInc(type, player, "increase");
+            }}
+            className="bg-[#757575] p-1 px-1.5 text-[#e4e1e1] w-[35%] rounded-r-lg font-semibold  text-[1.1rem] active:bg-[#8a8888] cursor-pointer"
+          >
+            +
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const formatTime = (time: TimeCtrFormType) => {
+    return `${time.hours ? time.hours + " h" : ""} ${time.minutes + " min"} ${!time.hours ? time.seconds + " sec" : ""}`;
+  };
+
+  return (
+    <Dialog
+      open={isShowCustomTime}
+      onClose={() => {
+        setIsShowCustomTime(false);
+      }}
+    >
+      <div className="fixed inset-0 bg-black/10">
+        <DialogPanel className="absolute bottom-0 top-[30dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
+          <div className="player1 h-[40%] bg-[#605e5eda] rounded-2xl p-2 flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[#f5a308] font-bold">Player 1</span>
+              <span>
+                <FaArrowUpLong color="white" size="18" />
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              {timeTypes.map((type) => {
+                return <TimeFormElem type={type} key={type} player="player1" />;
+              })}
+            </div>
+
+            <div className="flex gap-2">
+              <TimeFormElem type="increment" player="player1" />
+
+              <div className="text-[#efe6e6] text-[0.9rem] mt-4">
+                <div className="flex gap-1">
+                  <span>Time:</span>
+                  <span className="text-(--text-orange) font-bold">
+                    {formatTime(timeCtrForms)}
+                  </span>
+                </div>
+                <div className="flex gap-1">
+                  <span>Increment:</span>
+                  <span className="text-(--text-orange) font-bold">
+                    {timeCtrForms.increment} sec
+                  </span>
+                  <span>per move</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="player2 h-[40%] bg-[#605e5eda] rounded-2xl p-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[#f5a308] font-bold">Player 2</span>
+              <span>
+                <FaArrowDownLong color="white" size="18" />
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {timeTypes.map((type) => {
+                return <TimeFormElem type={type} key={type} player="player2" />;
+              })}
+            </div>
+
+            <div className="flex gap-2">
+              <TimeFormElem type="increment" player="player2" />
+
+              <div className="text-[#efe6e6] text-[0.9rem] mt-4">
+                <div className="flex gap-1">
+                  <span>Time:</span>
+                  <span className="text-(--text-orange) font-bold">
+                    {formatTime(timeCtrForms2)}
+                  </span>
+                </div>
+                <div className="flex gap-1">
+                  <span>Increment:</span>
+                  <span className="text-(--text-orange) font-bold">
+                    {timeCtrForms2.increment} sec
+                  </span>
+                  <span>per move</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-[15%] flex text-(--text-white) bg-[#605e5eda] absolute bottom-0 left-0 right-0 gap-3 items-center justify-between">
+            <button className="w-[40%] mx-2 py-2 border border-[#bdbbbb] rounded-lg">Reset</button>
+            <button className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2">Done</button>
+          </div>
+        </DialogPanel>
+      </div>
+    </Dialog>
+  );
+}
