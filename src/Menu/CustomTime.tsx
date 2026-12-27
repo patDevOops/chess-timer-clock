@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
-import { Dialog, DialogPanel } from "@headlessui/react";
+import { Dialog, DialogPanel, Switch } from "@headlessui/react";
 import { FaArrowDownLong } from "react-icons/fa6";
 import { FaArrowUpLong } from "react-icons/fa6";
 
@@ -13,7 +13,11 @@ type TimeCtrFormType = {
   increment?: number | "";
 };
 type TimeType = "hours" | "minutes" | "seconds" | "increment";
-export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime }) {
+export function CustomTime({
+  selectTimeCtr,
+  isShowCustomTime,
+  setIsShowCustomTime,
+}) {
   const [timeCtrForms, setTimeCtrForms] = useState<TimeCtrFormType>({
     hours: 0,
     minutes: 0,
@@ -26,6 +30,8 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
     seconds: 0,
     increment: 0,
   });
+  const [isSameTime, setIsSameTime] = useState(false);
+
   const timeTypes: TimeType[] = ["hours", "minutes", "seconds"];
   const inputForm = (event: React.ChangeEvent<HTMLInputElement>) => {
     let name = event.target.name;
@@ -33,6 +39,11 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
     let type = event.target.type;
     if (!value && event.target.value !== "") return;
     if (value > 59 && name !== "increment") return;
+    if (isSameTime) {
+      setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
+      setTimeCtrForms((prev) => ({ ...prev, [name]: value ? value : "" }));
+      return;
+    }
     if (type === "player2") {
       setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
     } else {
@@ -45,6 +56,7 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
       player === "player2" ? timeCtrForms2[type] : timeCtrForms[type];
     console.log(value);
     if (player === "player2") {
+      //ths fcking hardcoded nested if else i didnt do it agaim
       if (value === 0 || value === "") {
         setTimeCtrForms2((prev) => ({
           ...prev,
@@ -133,24 +145,52 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
 
   const proceed = () => {
     const { hours, minutes, seconds, increment } = timeCtrForms;
-    
+
     const hours2 = timeCtrForms2.hours;
     const minutes2 = timeCtrForms2.minutes;
-    const seconds2 =timeCtrForms2.seconds;
-    const increment2 =timeCtrForms2.increment;
-    
-    const ms = (hours ? hours * 3_600_000 : 0) + (minutes ? minutes * 60_000 : 0) + (seconds ? seconds * 1000 : 0);
-    const ms2 = (hours2 ? hours2 * 3_600_000 : hours2) + (minutes2 ? minutes2 * 60_000 : 0) + (seconds2 ? seconds2 * 1000 : 0);
-    console.log('minutes2',minutes2)
-    console.log('ms', ms, 'ms2', ms2)
+    const seconds2 = timeCtrForms2.seconds;
+    const increment2 = timeCtrForms2.increment;
+
+    const ms =
+      (hours ? hours * 3_600_000 : 0) +
+      (minutes ? minutes * 60_000 : 0) +
+      (seconds ? seconds * 1000 : 0);
+    const ms2 =
+      (hours2 ? hours2 * 3_600_000 : hours2) +
+      (minutes2 ? minutes2 * 60_000 : 0) +
+      (seconds2 ? seconds2 * 1000 : 0);
+    console.log("minutes2", minutes2);
+    console.log("ms", ms, "ms2", ms2);
     if (!ms || !ms2) {
-      console.log('Please Specify A Time')
-      return
+      console.log("Please Specify A Time");
+      return;
     }
 
-    selectTimeCtr([{ ms, increment: increment ? increment : 0 }, { ms: ms2, increment: increment2 ? increment2 : 0 }])
-    setIsShowCustomTime(false)
-  }
+    selectTimeCtr([
+      { ms, increment: increment ? increment * 1000 : 0 },
+      { ms: ms2, increment: increment2 ? increment2 * 1000 : 0 },
+    ]);
+    setIsShowCustomTime(false);
+  };
+  const resetForm = () => {
+    setTimeCtrForms({
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      increment: 0,
+    });
+    setTimeCtrForms2({
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      increment: 0,
+    });
+  };
+  useEffect(() => {
+    if (isSameTime) {
+      setTimeCtrForms2(timeCtrForms);
+    }
+  }, [timeCtrForms]);
 
   return (
     <Dialog
@@ -160,8 +200,20 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
       }}
     >
       <div className="fixed inset-0 bg-black/20">
-        <DialogPanel className="absolute bottom-0 top-[30dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
-          <div className="player1 h-[40%] bg-[#605e5eda] rounded-2xl p-2 flex flex-col gap-2">
+        <DialogPanel className="absolute bottom-0 top-[20dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
+          <div className="h-[10%] flex gap-1 items-center">
+            <Switch
+              checked={isSameTime}
+              onChange={setIsSameTime}
+              className="group inline-flex h-6 w-11 cursor-pointer items-center rounded-full bg-gray-200 transition data-checked:bg-(--text-orange)"
+            >
+              <span className="size-4 translate-x-1 rounded-full bg-white transition group-data-checked:translate-x-6" />
+            </Switch>
+            <span className="text-(--text-white) font-semibold text-[0.9rem]">
+              Same time for both players
+            </span>
+          </div>
+          <div className="player1 h-[35%] bg-[#605e5eda] rounded-2xl p-2 flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <span className="text-[#f5a308] font-bold">Player 1</span>
               <span>
@@ -196,7 +248,9 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
             </div>
           </div>
 
-          <div className="player2 h-[40%] bg-[#605e5eda] rounded-2xl p-2">
+          <div
+            className={`player2 h-[35%] bg-[#605e5eda]  rounded-2xl p-2 ${isSameTime ? "pointer-events-none opacity-70" : ""}`}
+          >
             <div className="flex items-center gap-2">
               <span className="text-[#f5a308] font-bold">Player 2</span>
               <span>
@@ -231,8 +285,18 @@ export function CustomTime({ selectTimeCtr,isShowCustomTime,setIsShowCustomTime 
           </div>
 
           <div className="h-[15%] flex text-(--text-white) bg-[#605e5eda] absolute bottom-0 left-0 right-0 gap-3 items-center justify-between">
-            <button className="w-[40%] mx-2 py-2 border border-[#bdbbbb] rounded-lg">Reset</button>
-            <button onClick={proceed} className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2">Done</button>
+            <button
+              onClick={resetForm}
+              className="w-[40%] mx-2 py-2 border border-[#bdbbbb] rounded-lg"
+            >
+              Reset
+            </button>
+            <button
+              onClick={proceed}
+              className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2"
+            >
+              Done
+            </button>
           </div>
         </DialogPanel>
       </div>
