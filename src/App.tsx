@@ -158,6 +158,7 @@ function App() {
         setIsPlaying={setIsPlaying}
         flagged={flagged}
         selectTimeCtr={selectTimeCtr}
+        players={players}
       />
       <Time
         player={players[1]}

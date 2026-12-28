@@ -7,19 +7,21 @@ import { VscDebugRestart } from "react-icons/vsc";
 import { TimeControlMenu } from "./TimeControlMenu";
 import { CustomTime } from "./CustomTime";
 import { Settings } from "./Settings";
-import type { PlayerId, TimeCtrType } from "../App";
+import type { PlayerId, TimeCtrType,Players } from "../App";
 
 type MenuProps = {
   isPlaying: boolean;
   setIsPlaying: (val: boolean) => void;
   flagged: PlayerId;
   selectTimeCtr: (time: TimeCtrType | TimeCtrType[]) => void;
+  players:Players[];
 };
 export function Menu({
   isPlaying,
   setIsPlaying,
   flagged,
   selectTimeCtr,
+  players
 }: MenuProps) {
   const [isShowTimeMenu, setIsShowTimeMenu] = useState<boolean>(false);
   const [isShowCustomTime, setIsShowCustomTime] = useState(false);
@@ -36,6 +38,7 @@ export function Menu({
         setIsShowCustomTime={setIsShowCustomTime}
         isShowCustomTime={isShowCustomTime}
         selectTimeCtr={selectTimeCtr}
+        players={players}
       />
       <Settings showSettings={showSettings} setShowSettings={setShowSettings} selectTimeCtr={selectTimeCtr}/>
       <div className="flex justify-evenly bg-[#676767] px-2 py-4">

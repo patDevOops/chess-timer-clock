@@ -26,7 +26,7 @@ export function Settings({
           setShowSettings(false);
         }}
       >
-        <div className="fixed inset-0 bg-black/40 flex justify-center items-center">
+        <div className="fixed inset-0 bg-black/70 flex justify-center items-center">
           <DialogPanel className="flex justify-center flex-col items-center gap-1">
             <div
               onClick={() => {
@@ -35,7 +35,7 @@ export function Settings({
               }}
               className="p-6"
             >
-              <VscDebugRestart color="#e4e1e1" size="150" />
+              <VscDebugRestart className="active:text-[#f9f8f8]" color="#e4e1e1" size="150" />
             </div>
             <div className="p-6">
               <MdScreenRotation color="#e4e1e1" size="150" />
@@ -49,7 +49,7 @@ export function Settings({
           setConfirmRestart(false);
         }}
       >
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
+        <div className="fixed inset-0 bg-black/80 flex justify-center items-center">
           <DialogPanel className="bg-(--color-gray) flex flex-col text-(--color-white)  w-[70%]  rounded-lg gap-3">
             <div className="p-2 text-center">
               Are You Sure Do You Want To Restart The Game?

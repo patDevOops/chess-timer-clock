@@ -4,7 +4,7 @@ import utc from "dayjs/plugin/utc";
 import { Dialog, DialogPanel, Switch } from "@headlessui/react";
 import { FaArrowDownLong } from "react-icons/fa6";
 import { FaArrowUpLong } from "react-icons/fa6";
-import type { TimeCtrType } from "../App";
+import type { TimeCtrType, Players } from "../App";
 
 dayjs.extend(utc);
 type TimeCtrFormType = {
@@ -14,16 +14,50 @@ type TimeCtrFormType = {
   increment?: number | "";
 };
 type TimeType = "hours" | "minutes" | "seconds" | "increment";
-type CustomTimeType={
-   selectTimeCtr:(time: TimeCtrType | TimeCtrType[])=>void;
-  isShowCustomTime:boolean;
-  setIsShowCustomTime:(val:boolean)=>void;
+type CustomTimeType = {
+  selectTimeCtr: (time: TimeCtrType | TimeCtrType[]) => void;
+  isShowCustomTime: boolean;
+  setIsShowCustomTime: (val: boolean) => void;
+  players: Players[]
 }
 export function CustomTime({
   selectTimeCtr,
   isShowCustomTime,
   setIsShowCustomTime,
-}:CustomTimeType) {
+  players
+}: CustomTimeType) {
+  const getLastPlayerTime = (a?: boolean) => {
+    const lastTime = JSON.parse(localStorage.getItem('last-pick-time'));
+    console.log(lastTime, 'lastime')
+    if (!lastTime) return null;
+
+    if (!Array.isArray(lastTime)) {
+      return {
+        hours: Math.floor(lastTime.ms / 3_600_000),
+        minutes: dayjs.utc(lastTime.ms).format('m'),
+        seconds: dayjs.utc(lastTime.ms).format('s'),
+        increment: lastTime.increment / 1000,
+      }
+    }
+    const [player1, player2] = lastTime;
+    console.log(dayjs.utc(player1.ms).format('h'), 'utc')
+    if (a) {
+      return {
+        hours: Math.floor(lastTime.ms / 3_600_000),
+        minutes: dayjs.utc(player1.ms).format('m'),
+        seconds: dayjs.utc(player1.ms).format('s'),
+        increment: player1.increment / 1000,
+      }
+    } else {
+      return {
+        hours: dayjs.utc(player2.ms).format('h'),
+        minutes: dayjs.utc(player2.ms).format('m'),
+        seconds: dayjs.utc(player2.ms).format('s'),
+        inctement: player2.increment / 1000
+      }
+    }
+
+  }
   const [timeCtrForms, setTimeCtrForms] = useState<TimeCtrFormType>({
     hours: 0,
     minutes: 0,
@@ -204,6 +238,14 @@ export function CustomTime({
       setTimeCtrForms2(timeCtrForms);
     }
   }, [timeCtrForms]);
+  useEffect(() => {
+    if (getLastPlayerTime(true)) {
+      setTimeCtrForms(getLastPlayerTime(true))
+    }
+    if (getLastPlayerTime(false)) {
+      setTimeCtrForms2(getLastPlayerTime(false))
+    }
+  }, [players])
 
   return (
     <Dialog
