@@ -6,6 +6,7 @@ import { IoSettingsOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { TimeControlMenu } from "./TimeControlMenu";
 import { CustomTime } from "./CustomTime";
+import { Settings } from "./Settings";
 import type { PlayerId, TimeCtrType } from "../App";
 
 type MenuProps = {
@@ -22,6 +23,7 @@ export function Menu({
 }: MenuProps) {
   const [isShowTimeMenu, setIsShowTimeMenu] = useState<boolean>(false);
   const [isShowCustomTime, setIsShowCustomTime] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   return (
     <>
       <TimeControlMenu
@@ -35,8 +37,10 @@ export function Menu({
         isShowCustomTime={isShowCustomTime}
         selectTimeCtr={selectTimeCtr}
       />
+      <Settings showSettings={showSettings} setShowSettings={setShowSettings} selectTimeCtr={selectTimeCtr}/>
       <div className="flex justify-evenly bg-[#676767] px-2 py-4">
         <span
+        onClick={()=>{setShowSettings(true)}}
           className={`${isPlaying ? "pointer-events-none opacity-60" : ""}`}
         >
           <IoSettingsOutline color="white" size="34" />

@@ -2,6 +2,9 @@
 :root{
   --text-orange:#f5a308;
   --text-white:#e4e1e1;
+  --color-gray:#676767;
+  --color-gray-active:#9e9b9b;
+  --color-gray-hover:#7e7b7b;
 }
 p{
   margin:0;
