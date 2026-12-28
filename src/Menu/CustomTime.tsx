@@ -4,6 +4,7 @@ import utc from "dayjs/plugin/utc";
 import { Dialog, DialogPanel, Switch } from "@headlessui/react";
 import { FaArrowDownLong } from "react-icons/fa6";
 import { FaArrowUpLong } from "react-icons/fa6";
+import type { TimeCtrType } from "../App";
 
 dayjs.extend(utc);
 type TimeCtrFormType = {
@@ -13,11 +14,16 @@ type TimeCtrFormType = {
   increment?: number | "";
 };
 type TimeType = "hours" | "minutes" | "seconds" | "increment";
+type CustomTimeType={
+   selectTimeCtr:(time: TimeCtrType | TimeCtrType[])=>void;
+  isShowCustomTime:boolean;
+  setIsShowCustomTime:(val:boolean)=>void;
+}
 export function CustomTime({
   selectTimeCtr,
   isShowCustomTime,
   setIsShowCustomTime,
-}) {
+}:CustomTimeType) {
   const [timeCtrForms, setTimeCtrForms] = useState<TimeCtrFormType>({
     hours: 0,
     minutes: 0,
@@ -92,7 +98,7 @@ export function CustomTime({
       }
       setTimeCtrForms((prev) => ({
         ...prev,
-        [type]: action === "increase" ? value + 1 : value - 1,
+        [type]: action === "increase" ? value! + 1 : value! - 1,
       }));
     }
   };
@@ -156,7 +162,7 @@ export function CustomTime({
       (minutes ? minutes * 60_000 : 0) +
       (seconds ? seconds * 1000 : 0);
     const ms2 =
-      (hours2 ? hours2 * 3_600_000 : hours2) +
+      (hours2 ? hours2 * 3_600_000 : 0) +
       (minutes2 ? minutes2 * 60_000 : 0) +
       (seconds2 ? seconds2 * 1000 : 0);
     console.log("minutes2", minutes2);
@@ -170,6 +176,13 @@ export function CustomTime({
       { ms, increment: increment ? increment * 1000 : 0 },
       { ms: ms2, increment: increment2 ? increment2 * 1000 : 0 },
     ]);
+    localStorage.setItem(
+      "last-pick-time",
+      JSON.stringify([
+        { ms, increment: increment ? increment * 1000 : 0 },
+        { ms: ms2, increment: increment2 ? increment2 * 1000 : 0 },
+      ]),
+    );
     setIsShowCustomTime(false);
   };
   const resetForm = () => {

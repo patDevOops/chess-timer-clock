@@ -9,8 +9,7 @@ type TimeControlMenuProps = {
   isShowTimeMenu: boolean;
   setIsShowTimeMenu: (val: boolean) => void;
   selectTimeCtr: (time: TimeCtrType | TimeCtrType[]) => void;
-  setIsShowCustomTime: (val: boolean) => void;
-  isShowCustomTime: (val: boolean) => void;
+  setIsShowCustomTime: (val: boolean) => void
 };
 export type TimeCtrsType = {
   id: string;
@@ -23,9 +22,8 @@ export function TimeControlMenu({
   setIsShowTimeMenu,
   selectTimeCtr,
   setIsShowCustomTime,
-  isShowCustomTime
 }: TimeControlMenuProps) {
-  const [timeCtrs, setTimeCtrs] = useState<TimeCtrsType[]>([
+  const [timeCtrs] = useState<TimeCtrsType[]>([
     {
       id: "classical-1h+30",
       type: "Classical",
