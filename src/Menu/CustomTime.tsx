@@ -4,60 +4,61 @@ import utc from "dayjs/plugin/utc";
 import { Dialog, DialogPanel, Switch } from "@headlessui/react";
 import { FaArrowDownLong } from "react-icons/fa6";
 import { FaArrowUpLong } from "react-icons/fa6";
-import type { TimeCtrType, Players } from "../App";
+import type { TimeCtrType } from "../App";
+import { TimeFormElem } from "./TimeFormElem";
 
 dayjs.extend(utc);
-type TimeCtrFormType = {
+export type ClickDecIncType = (
+  type: TimeType,
+  player: string,
+  action: string,
+) => void;
+export type TimeCtrFormType = {
   hours: number | "";
   minutes: number | "";
   seconds: number | "";
   increment?: number | "";
 };
-type TimeType = "hours" | "minutes" | "seconds" | "increment";
+export type TimeType = "hours" | "minutes" | "seconds" | "increment";
 type CustomTimeType = {
   selectTimeCtr: (time: TimeCtrType | TimeCtrType[]) => void;
   isShowCustomTime: boolean;
   setIsShowCustomTime: (val: boolean) => void;
-  players: Players[]
-}
+};
 export function CustomTime({
   selectTimeCtr,
   isShowCustomTime,
   setIsShowCustomTime,
-  players
 }: CustomTimeType) {
   const getLastPlayerTime = (a?: boolean) => {
-    const lastTime = JSON.parse(localStorage.getItem('last-pick-time'));
-    console.log(lastTime, 'lastime')
+    const lastTime = JSON.parse(localStorage.getItem("last-pick-time")!);
     if (!lastTime) return null;
-
+    console.log(lastTime);
     if (!Array.isArray(lastTime)) {
       return {
         hours: Math.floor(lastTime.ms / 3_600_000),
-        minutes: dayjs.utc(lastTime.ms).format('m'),
-        seconds: dayjs.utc(lastTime.ms).format('s'),
+        minutes: Number(dayjs.utc(lastTime.ms).format("m")),
+        seconds: Number(dayjs.utc(lastTime.ms).format("s")),
         increment: lastTime.increment / 1000,
-      }
+      };
     }
     const [player1, player2] = lastTime;
-    console.log(dayjs.utc(player1.ms).format('h'), 'utc')
     if (a) {
       return {
-        hours: Math.floor(lastTime.ms / 3_600_000),
-        minutes: dayjs.utc(player1.ms).format('m'),
-        seconds: dayjs.utc(player1.ms).format('s'),
+        hours: Math.floor(player1.ms / 3_600_000),
+        minutes: Number(dayjs.utc(player1.ms).format("m")),
+        seconds: Number(dayjs.utc(player1.ms).format("s")),
         increment: player1.increment / 1000,
-      }
+      };
     } else {
       return {
-        hours: dayjs.utc(player2.ms).format('h'),
-        minutes: dayjs.utc(player2.ms).format('m'),
-        seconds: dayjs.utc(player2.ms).format('s'),
-        inctement: player2.increment / 1000
-      }
+        hours: Math.floor(player2.ms / 3_600_000),
+        minutes: Number(dayjs.utc(player2.ms).format("m")),
+        seconds: Number(dayjs.utc(player2.ms).format("s")),
+        increment: player2.increment / 1000,
+      };
     }
-
-  }
+  };
   const [timeCtrForms, setTimeCtrForms] = useState<TimeCtrFormType>({
     hours: 0,
     minutes: 0,
@@ -73,28 +74,28 @@ export function CustomTime({
   const [isSameTime, setIsSameTime] = useState(false);
 
   const timeTypes: TimeType[] = ["hours", "minutes", "seconds"];
-  const inputForm = (event: React.ChangeEvent<HTMLInputElement>) => {
-    let name = event.target.name;
-    let value = Number(event.target.value);
-    let type = event.target.type;
-    if (!value && event.target.value !== "") return;
-    if (value > 59 && name !== "increment") return;
-    if (isSameTime) {
-      setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
-      setTimeCtrForms((prev) => ({ ...prev, [name]: value ? value : "" }));
-      return;
-    }
-    if (type === "player2") {
-      setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
-    } else {
-      setTimeCtrForms((prev) => ({ ...prev, [name]: value ? value : "" }));
-    }
-  };
+  const inputForm =
+    (player: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
+      const name = event.target.name;
+      const value = Number(event.target.value);
+      if (!value && event.target.value !== "") return;
+
+      if (value > 59 && name !== "increment") return;
+      if (isSameTime) {
+        setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
+        setTimeCtrForms((prev) => ({ ...prev, [name]: value ? value : "" }));
+        return;
+      }
+      if (player === "player2") {
+        setTimeCtrForms2((prev) => ({ ...prev, [name]: value ? value : "" }));
+      } else {
+        setTimeCtrForms((prev) => ({ ...prev, [name]: value ? value : "" }));
+      }
+    };
 
   const clickDecInc = (type: TimeType, player: string, action: string) => {
     const value =
       player === "player2" ? timeCtrForms2[type] : timeCtrForms[type];
-    console.log(value);
     if (player === "player2") {
       //ths fcking hardcoded nested if else i didnt do it agaim
       if (value === 0 || value === "") {
@@ -136,49 +137,6 @@ export function CustomTime({
       }));
     }
   };
-  const TimeFormElem = ({
-    type,
-    player,
-  }: {
-    type: TimeType;
-    player: string;
-  }) => {
-    return (
-      <div className="w-[30%]">
-        <p className="text-[#e4e1e1] text-[0.86rem] text-center">
-          {type.charAt(0).toUpperCase() + type.slice(1)}
-        </p>
-        <div className="flex">
-          <button
-            onClick={() => {
-              clickDecInc(type, player, "decrease");
-            }}
-            className="bg-[#757575] text-[#e4e1e1] p-1 px-1.5 w-[35%] rounded-l-lg font-semibold text-[1.1rem] active:bg-[#8a8888] cursor-pointer"
-          >
-            -
-          </button>
-          <input
-            onChange={inputForm}
-            name={type}
-            type={player}
-            value={
-              player === "player2" ? timeCtrForms2[type] : timeCtrForms[type]
-            }
-            className="w-[30%] bg-[#514e4e] text-center text-white font-bold"
-          />
-          <button
-            onClick={() => {
-              clickDecInc(type, player, "increase");
-            }}
-            className="bg-[#757575] p-1 px-1.5 text-[#e4e1e1] w-[35%] rounded-r-lg font-semibold  text-[1.1rem] active:bg-[#8a8888] cursor-pointer"
-          >
-            +
-          </button>
-        </div>
-      </div>
-    );
-  };
-
   const formatTime = (time: TimeCtrFormType) => {
     return `${time.hours ? time.hours + " h" : ""} ${time.minutes + " min"} ${!time.hours ? time.seconds + " sec" : ""}`;
   };
@@ -199,8 +157,6 @@ export function CustomTime({
       (hours2 ? hours2 * 3_600_000 : 0) +
       (minutes2 ? minutes2 * 60_000 : 0) +
       (seconds2 ? seconds2 * 1000 : 0);
-    console.log("minutes2", minutes2);
-    console.log("ms", ms, "ms2", ms2);
     if (!ms || !ms2) {
       console.log("Please Specify A Time");
       return;
@@ -240,12 +196,12 @@ export function CustomTime({
   }, [timeCtrForms]);
   useEffect(() => {
     if (getLastPlayerTime(true)) {
-      setTimeCtrForms(getLastPlayerTime(true))
+      setTimeCtrForms(getLastPlayerTime(true)!);
     }
     if (getLastPlayerTime(false)) {
-      setTimeCtrForms2(getLastPlayerTime(false))
+      setTimeCtrForms2(getLastPlayerTime(false)!);
     }
-  }, [players])
+  }, [isShowCustomTime]);
 
   return (
     <Dialog
@@ -254,7 +210,7 @@ export function CustomTime({
         setIsShowCustomTime(false);
       }}
     >
-      <div className="fixed inset-0 bg-black/20">
+      <div className="fixed inset-0 bg-black/20 z-1">
         <DialogPanel className="absolute bottom-0 top-[20dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
           <div className="h-[10%] flex gap-1 items-center">
             <Switch
@@ -278,12 +234,29 @@ export function CustomTime({
 
             <div className="flex gap-2">
               {timeTypes.map((type) => {
-                return <TimeFormElem type={type} key={type} player="player1" />;
+                return (
+                  <TimeFormElem
+                    type={type}
+                    key={type}
+                    player="player1"
+                    clickDecInc={clickDecInc}
+                    timeCtrForms={timeCtrForms}
+                    timeCtrForms2={timeCtrForms2}
+                    inputForm={inputForm}
+                  />
+                );
               })}
             </div>
 
             <div className="flex gap-2">
-              <TimeFormElem type="increment" player="player1" />
+              <TimeFormElem
+                type="increment"
+                player="player1"
+                clickDecInc={clickDecInc}
+                timeCtrForms={timeCtrForms}
+                timeCtrForms2={timeCtrForms2}
+                inputForm={inputForm}
+              />
 
               <div className="text-[#efe6e6] text-[0.9rem] mt-4">
                 <div className="flex gap-1">
@@ -314,12 +287,29 @@ export function CustomTime({
             </div>
             <div className="flex gap-2">
               {timeTypes.map((type) => {
-                return <TimeFormElem type={type} key={type} player="player2" />;
+                return (
+                  <TimeFormElem
+                    type={type}
+                    key={type}
+                    player="player2"
+                    clickDecInc={clickDecInc}
+                    timeCtrForms={timeCtrForms}
+                    timeCtrForms2={timeCtrForms2}
+                    inputForm={inputForm}
+                  />
+                );
               })}
             </div>
 
             <div className="flex gap-2">
-              <TimeFormElem type="increment" player="player2" />
+              <TimeFormElem
+                type="increment"
+                player="player2"
+                clickDecInc={clickDecInc}
+                timeCtrForms={timeCtrForms}
+                timeCtrForms2={timeCtrForms2}
+                inputForm={inputForm}
+              />
 
               <div className="text-[#efe6e6] text-[0.9rem] mt-4">
                 <div className="flex gap-1">

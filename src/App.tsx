@@ -18,25 +18,25 @@ function App() {
     JSON.parse(localStorage.getItem("last-player-time")!) || [
       {
         id: "player1",
-        ms: 60*10000,
+        ms: 60 * 10000,
         increment: 0,
       },
       {
         id: "player2",
-        ms: 60*10000, //5 * 60 * 1000
+        ms: 60 * 10000, //5 * 60 * 1000
         increment: 0,
       },
     ],
   );
   const [flagged, setFlagged] = useState<PlayerId>(
-    JSON.parse(localStorage.getItem("last-flagged")!)
+    JSON.parse(localStorage.getItem("last-flagged")!),
   );
   const [currentTurn, setCurrentTurn] = useState<PlayerId>(
-    JSON.parse(localStorage.getItem("last-player-turn")!)
+    JSON.parse(localStorage.getItem("last-player-turn")!),
   );
   const [intervalId, setIntervalId] = useState<number | undefined>(undefined);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-
+  const [rotatePlayerClock, setRotatePlayerClock] = useState<boolean|null>(false);
   const selectTimeCtr = (time: TimeCtrType | TimeCtrType[]) => {
     if (!time) return console.log("no last time selected");
     setFlagged(null);
@@ -102,8 +102,7 @@ function App() {
     localStorage.setItem("last-player-time", JSON.stringify(players));
     localStorage.setItem("last-flagged", JSON.stringify(flagged));
     localStorage.setItem("last-player-turn", JSON.stringify(currentTurn));
-    console.log(typeof flagged)
-  }, [players,flagged,currentTurn]);
+  }, [players, flagged, currentTurn]);
   useEffect(() => {
     const player: Players = players.find(
       (player) => player.id === currentTurn,
@@ -152,19 +151,22 @@ function App() {
         pressClock={pressClock}
         currentTurn={currentTurn}
         flagged={flagged}
+        rotatePlayerClock={rotatePlayerClock}
       />
       <Menu
         isPlaying={isPlaying}
         setIsPlaying={setIsPlaying}
         flagged={flagged}
         selectTimeCtr={selectTimeCtr}
-        players={players}
+        setRotatePlayerClock={setRotatePlayerClock}
+        rotatePlayerClock={rotatePlayerClock}
       />
       <Time
         player={players[1]}
         pressClock={pressClock}
         currentTurn={currentTurn}
         flagged={flagged}
+        rotatePlayerClock={rotatePlayerClock}
       />
     </div>
   );

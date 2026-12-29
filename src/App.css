@@ -1,3 +1,9 @@
 .clock-up{
   transform: rotateZ(180deg);
 }
+.clock-left{
+  transform: rotateZ(90deg);
+}
+.clock-right{
+  transform: rotateZ(-90deg);
+}

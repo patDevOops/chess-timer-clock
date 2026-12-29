@@ -128,7 +128,7 @@ export function TimeControlMenu({
         setIsShowTimeMenu(false);
       }}
     >
-      <div className="fixed inset-0 bg-black/10">
+      <div className="fixed inset-0 bg-black/10 z-1">
         <DialogPanel className="rounded-lg absolute top-[60px] bottom-[60px] right-[50px] left-[50px] bg-[#676767] overflow-scroll">
           <div className="text-[#f5a308] font-semibold">
             {timeCtrs.map((timeCtr) => {
@@ -141,10 +141,13 @@ export function TimeControlMenu({
                 />
               );
             })}
-            <div onClick={() => {
-              setIsShowCustomTime(true)
-              setIsShowTimeMenu(false)
-            }} className="p-4 flex gap-4 hover:bg-[#898989]">
+            <div
+              onClick={() => {
+                setIsShowCustomTime(true);
+                setIsShowTimeMenu(false);
+              }}
+              className="p-4 flex gap-4 hover:bg-[#898989]"
+            >
               <AiOutlineBars className=" mr-3" size="20" />
               <span className="text-[#e4e1e1]">Custom</span>
             </div>
