@@ -72,7 +72,7 @@ export function Settings({
               }}
               className="absolute right-2 top-2"
             >
-              <RxReset color="#e4e1e1" size="50" />
+              <RxReset color="#cd7171" size="50" />
             </div>
           </DialogPanel>
         </div>
