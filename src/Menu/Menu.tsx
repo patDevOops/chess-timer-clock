@@ -23,7 +23,7 @@ export function Menu({
   flagged,
   selectTimeCtr,
   rotatePlayerClock,
-  setRotatePlayerClock
+  setRotatePlayerClock,
 }: MenuProps) {
   const [isShowTimeMenu, setIsShowTimeMenu] = useState<boolean>(false);
   const [isShowCustomTime, setIsShowCustomTime] = useState(false);
@@ -41,39 +41,57 @@ export function Menu({
         isShowCustomTime={isShowCustomTime}
         selectTimeCtr={selectTimeCtr}
       />
-      <Settings showSettings={showSettings} setShowSettings={setShowSettings} selectTimeCtr={selectTimeCtr}
-      rotatePlayerClock={rotatePlayerClock}
-      setRotatePlayerClock={setRotatePlayerClock}/>
-      <div className="flex justify-evenly bg-[#676767] px-2 py-4 z-1">
+      <Settings
+        showSettings={showSettings}
+        setShowSettings={setShowSettings}
+        selectTimeCtr={selectTimeCtr}
+        rotatePlayerClock={rotatePlayerClock}
+        setRotatePlayerClock={setRotatePlayerClock}
+      />
+      <div className="flex justify-evenly bg-[#676767] px-2 py-1 z-1">
         <span
-        onClick={()=>{setShowSettings(true)}}
-          className={`${isPlaying ? "pointer-events-none opacity-60" : ""}`}
+          onClick={() => {
+            setShowSettings(true);
+          }}
+          className={`${isPlaying ? "pointer-events-none opacity-60" : ""} active:bg-(--color-gray-active) rounded-full p-3 transition-colors`}
         >
-          <IoSettingsOutline color="white" size="34" />
+          <IoSettingsOutline
+            className=" transition-transform  active:scale-115 ease-out"
+            color="white"
+            size="34"
+          />
         </span>
         <span
+          className="rounded-full p-3 flex items-center justify-center"
           onClick={() => {
             if (!flagged) {
               setIsPlaying(!isPlaying);
             } else {
-              selectTimeCtr(JSON.parse(localStorage.getItem('last-pick-time')!))
-
+              selectTimeCtr(
+                JSON.parse(localStorage.getItem("last-pick-time")!),
+              );
             }
           }}
         >
-          {flagged?(<VscDebugRestart color="white" size="34"/>):isPlaying ? (
+          {flagged ? (
+            <VscDebugRestart color="white" size="34" />
+          ) : isPlaying ? (
             <IoMdPause color="white" size="34" />
           ) : (
             <IoMdPlay color="white" size="34" />
           )}
         </span>
         <span
-          className={`${isPlaying ? "pointer-events-none opacity-60" : ""}`}
+          className={`${isPlaying ? "pointer-events-none opacity-60" : ""} active:bg-(--color-gray-active) rounded-full p-3`}
           onClick={() => {
             setIsShowTimeMenu(true);
           }}
         >
-          <FaRegClock color="white" size="34" />
+          <FaRegClock
+            className=" transition-transform  active:scale-115 ease-out"
+            color="white"
+            size="34"
+          />
         </span>
       </div>
     </>

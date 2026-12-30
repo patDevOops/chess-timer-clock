@@ -6,6 +6,7 @@ import { FaArrowDownLong } from "react-icons/fa6";
 import { FaArrowUpLong } from "react-icons/fa6";
 import type { TimeCtrType } from "../App";
 import { TimeFormElem } from "./TimeFormElem";
+import { Notification } from "../components/Notification";
 
 dayjs.extend(utc);
 export type ClickDecIncType = (
@@ -30,6 +31,8 @@ export function CustomTime({
   isShowCustomTime,
   setIsShowCustomTime,
 }: CustomTimeType) {
+  const [showNotifInvalid, setShowNotifInvalid]=useState(false);
+  const [showNotifSuccess,setShowNotifSuccess]=useState(false);
   const getLastPlayerTime = (a?: boolean) => {
     const lastTime = JSON.parse(localStorage.getItem("last-pick-time")!);
     if (!lastTime) return null;
@@ -158,7 +161,7 @@ export function CustomTime({
       (minutes2 ? minutes2 * 60_000 : 0) +
       (seconds2 ? seconds2 * 1000 : 0);
     if (!ms || !ms2) {
-      console.log("Please Specify A Time");
+      setShowNotifInvalid(true)
       return;
     }
 
@@ -174,6 +177,7 @@ export function CustomTime({
       ]),
     );
     setIsShowCustomTime(false);
+    setShowNotifSuccess(true)
   };
   const resetForm = () => {
     setTimeCtrForms({
@@ -204,147 +208,165 @@ export function CustomTime({
   }, [isShowCustomTime]);
 
   return (
-    <Dialog
-      open={isShowCustomTime}
-      onClose={() => {
-        setIsShowCustomTime(false);
-      }}
-    >
-      <div className="fixed inset-0 bg-black/20 z-1">
-        <DialogPanel className="absolute bottom-0 top-[20dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
-          <div className="h-[10%] flex gap-1 items-center">
-            <Switch
-              checked={isSameTime}
-              onChange={setIsSameTime}
-              className="group inline-flex h-6 w-11 cursor-pointer items-center rounded-full bg-gray-200 transition data-checked:bg-(--text-orange)"
-            >
-              <span className="size-4 translate-x-1 rounded-full bg-white transition group-data-checked:translate-x-6" />
-            </Switch>
-            <span className="text-(--text-white) font-semibold text-[0.9rem]">
-              Same time for both players
-            </span>
-          </div>
-          <div className="player1 h-[35%] bg-[#605e5eda] rounded-2xl p-2 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[#f5a308] font-bold">Player 1</span>
-              <span>
-                <FaArrowUpLong color="white" size="18" />
+    <>
+      {showNotifInvalid && (
+        <Notification
+          type="invalid-form"
+          onClose={() => {
+            setShowNotifInvalid(false);
+          }}
+        />
+      )}
+      {showNotifSuccess && (
+        <Notification
+          type="change-time"
+          onClose={() => {
+            setShowNotifSuccess(false);
+          }}
+        />
+      )}
+      <Dialog
+        open={isShowCustomTime}
+        onClose={() => {
+          setIsShowCustomTime(false);
+        }}
+      >
+        <div className="fixed inset-0 bg-black/20 z-1">
+          <DialogPanel className="absolute bottom-0 top-[20dvh] right-0 left-0 bg-[#676767] rounded-t-lg px-2 py-4 flex flex-col gap-3">
+            <div className="h-[10%] flex gap-1 items-center">
+              <Switch
+                checked={isSameTime}
+                onChange={setIsSameTime}
+                className="group inline-flex h-6 w-11 cursor-pointer items-center rounded-full bg-gray-200 transition data-checked:bg-(--text-orange)"
+              >
+                <span className="size-4 translate-x-1 rounded-full bg-white transition group-data-checked:translate-x-6" />
+              </Switch>
+              <span className="text-(--text-white) font-semibold text-[0.9rem]">
+                Same time for both players
               </span>
             </div>
+            <div className="player1 h-[35%] bg-[#605e5eda] rounded-2xl p-2 flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[#f5a308] font-bold">Player 1</span>
+                <span>
+                  <FaArrowUpLong color="white" size="18" />
+                </span>
+              </div>
 
-            <div className="flex gap-2">
-              {timeTypes.map((type) => {
-                return (
-                  <TimeFormElem
-                    type={type}
-                    key={type}
-                    player="player1"
-                    clickDecInc={clickDecInc}
-                    timeCtrForms={timeCtrForms}
-                    timeCtrForms2={timeCtrForms2}
-                    inputForm={inputForm}
-                  />
-                );
-              })}
-            </div>
+              <div className="flex gap-2">
+                {timeTypes.map((type) => {
+                  return (
+                    <TimeFormElem
+                      type={type}
+                      key={type}
+                      player="player1"
+                      clickDecInc={clickDecInc}
+                      timeCtrForms={timeCtrForms}
+                      timeCtrForms2={timeCtrForms2}
+                      inputForm={inputForm}
+                    />
+                  );
+                })}
+              </div>
 
-            <div className="flex gap-2">
-              <TimeFormElem
-                type="increment"
-                player="player1"
-                clickDecInc={clickDecInc}
-                timeCtrForms={timeCtrForms}
-                timeCtrForms2={timeCtrForms2}
-                inputForm={inputForm}
-              />
+              <div className="flex gap-2">
+                <TimeFormElem
+                  type="increment"
+                  player="player1"
+                  clickDecInc={clickDecInc}
+                  timeCtrForms={timeCtrForms}
+                  timeCtrForms2={timeCtrForms2}
+                  inputForm={inputForm}
+                />
 
-              <div className="text-[#efe6e6] text-[0.9rem] mt-4">
-                <div className="flex gap-1">
-                  <span>Time:</span>
-                  <span className="text-(--text-orange) font-bold">
-                    {formatTime(timeCtrForms)}
-                  </span>
-                </div>
-                <div className="flex gap-1">
-                  <span>Increment:</span>
-                  <span className="text-(--text-orange) font-bold">
-                    {timeCtrForms.increment} sec
-                  </span>
-                  <span>per move</span>
+                <div className="text-[#efe6e6] text-[0.9rem] mt-4">
+                  <div className="flex gap-1">
+                    <span>Time:</span>
+                    <span className="text-(--text-orange) font-bold">
+                      {formatTime(timeCtrForms)}
+                    </span>
+                  </div>
+                  <div className="flex gap-1">
+                    <span>Increment:</span>
+                    <span className="text-(--text-orange) font-bold">
+                      {timeCtrForms.increment} sec
+                    </span>
+                    <span>per move</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div
-            className={`player2 h-[35%] bg-[#605e5eda]  rounded-2xl p-2 ${isSameTime ? "pointer-events-none opacity-70" : ""}`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-[#f5a308] font-bold">Player 2</span>
-              <span>
-                <FaArrowDownLong color="white" size="18" />
-              </span>
-            </div>
-            <div className="flex gap-2">
-              {timeTypes.map((type) => {
-                return (
-                  <TimeFormElem
-                    type={type}
-                    key={type}
-                    player="player2"
-                    clickDecInc={clickDecInc}
-                    timeCtrForms={timeCtrForms}
-                    timeCtrForms2={timeCtrForms2}
-                    inputForm={inputForm}
-                  />
-                );
-              })}
-            </div>
+            <div
+              className={`player2 h-[35%] bg-[#605e5eda]  rounded-2xl p-2 ${isSameTime ? "pointer-events-none opacity-70" : ""}`}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-[#f5a308] font-bold">Player 2</span>
+                <span>
+                  <FaArrowDownLong color="white" size="18" />
+                </span>
+              </div>
+              <div className="flex gap-2">
+                {timeTypes.map((type) => {
+                  return (
+                    <TimeFormElem
+                      type={type}
+                      key={type}
+                      player="player2"
+                      clickDecInc={clickDecInc}
+                      timeCtrForms={timeCtrForms}
+                      timeCtrForms2={timeCtrForms2}
+                      inputForm={inputForm}
+                    />
+                  );
+                })}
+              </div>
 
-            <div className="flex gap-2">
-              <TimeFormElem
-                type="increment"
-                player="player2"
-                clickDecInc={clickDecInc}
-                timeCtrForms={timeCtrForms}
-                timeCtrForms2={timeCtrForms2}
-                inputForm={inputForm}
-              />
+              <div className="flex gap-2">
+                <TimeFormElem
+                  type="increment"
+                  player="player2"
+                  clickDecInc={clickDecInc}
+                  timeCtrForms={timeCtrForms}
+                  timeCtrForms2={timeCtrForms2}
+                  inputForm={inputForm}
+                />
 
-              <div className="text-[#efe6e6] text-[0.9rem] mt-4">
-                <div className="flex gap-1">
-                  <span>Time:</span>
-                  <span className="text-(--text-orange) font-bold">
-                    {formatTime(timeCtrForms2)}
-                  </span>
-                </div>
-                <div className="flex gap-1">
-                  <span>Increment:</span>
-                  <span className="text-(--text-orange) font-bold">
-                    {timeCtrForms2.increment} sec
-                  </span>
-                  <span>per move</span>
+                <div className="text-[#efe6e6] text-[0.9rem] mt-4">
+                  <div className="flex gap-1">
+                    <span>Time:</span>
+                    <span className="text-(--text-orange) font-bold">
+                      {formatTime(timeCtrForms2)}
+                    </span>
+                  </div>
+                  <div className="flex gap-1">
+                    <span>Increment:</span>
+                    <span className="text-(--text-orange) font-bold">
+                      {timeCtrForms2.increment} sec
+                    </span>
+                    <span>per move</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="h-[15%] flex text-(--text-white) bg-[#605e5eda] absolute bottom-0 left-0 right-0 gap-3 items-center justify-between">
-            <button
-              onClick={resetForm}
-              className="w-[40%] mx-2 py-2 border border-[#bdbbbb] rounded-lg"
-            >
-              Reset
-            </button>
-            <button
-              onClick={proceed}
-              className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2"
-            >
-              Done
-            </button>
-          </div>
-        </DialogPanel>
-      </div>
-    </Dialog>
+            <div className="h-[15%] flex text-(--text-white) bg-[#605e5eda] absolute bottom-0 left-0 right-0 gap-3 items-center justify-between">
+              <button
+                onClick={resetForm}
+                className="w-[40%] mx-2 py-2 border border-[#bdbbbb] rounded-lg"
+              >
+                Reset
+              </button>
+              <button
+                onClick={proceed}
+                className="w-[60%] bg-(--text-orange) font-bold text-black rounded-lg mx-2 py-2"
+              >
+                Done
+              </button>
+            </div>
+          </DialogPanel>
+        </div>
+      </Dialog>
+    </>
   );
 }

@@ -2,9 +2,11 @@
 :root{
   --text-orange:#f5a308;
   --text-white:#e4e1e1;
+  --text-white-blur:#aea7a7;
   --color-gray:#676767;
   --color-gray-active:#9e9b9b;
   --color-gray-hover:#7e7b7b;
+  --color-border:#2a2f3a;
 }
 p{
   margin:0;
@@ -16,3 +18,11 @@ body{
 #root{
   height: 100dvh;
 }
+
+@keyframes toast-life {
+  0%   { opacity: 0; transform: translateY(-12px); }
+  7%   { opacity: 1; transform: translateY(0); }
+  92%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+.toast-life { animation: toast-life 3.8s ease-out both; }

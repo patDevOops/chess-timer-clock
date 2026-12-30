@@ -1,6 +1,8 @@
 import { Dialog, DialogPanel } from "@headlessui/react";
 import { useState } from "react";
-
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import { Notification } from "../components/Notification";
 import { AiOutlineBars } from "react-icons/ai";
 import { TimeCtr } from "./TimeCtr";
 import type { TimeCtrType } from "../App";
@@ -17,12 +19,15 @@ export type TimeCtrsType = {
   ms: number;
   i: number;
 };
+dayjs.extend(utc);
 export function TimeControlMenu({
   isShowTimeMenu,
   setIsShowTimeMenu,
   selectTimeCtr,
   setIsShowCustomTime,
 }: TimeControlMenuProps) {
+   const [showNotif, setShowNotif] = useState(false);
+   const [formatOfTime,setFormatOfTime]=useState<string|null>(null)
   const [timeCtrs] = useState<TimeCtrsType[]>([
     {
       id: "classical-1h+30",
@@ -121,39 +126,63 @@ export function TimeControlMenu({
       i: 0,
     },
   ]);
+  
   return (
-    <Dialog
-      open={isShowTimeMenu}
-      onClose={() => {
-        setIsShowTimeMenu(false);
-      }}
-    >
-      <div className="fixed inset-0 bg-black/10 z-1">
-        <DialogPanel className="rounded-lg absolute top-[60px] bottom-[60px] right-[50px] left-[50px] bg-[#676767] overflow-scroll">
-          <div className="text-[#f5a308] font-semibold">
-            {timeCtrs.map((timeCtr) => {
-              return (
-                <TimeCtr
-                  timeCtr={timeCtr}
-                  selectTimeCtr={selectTimeCtr}
-                  key={timeCtr.id}
-                  setIsShowTimeMenu={setIsShowTimeMenu}
-                />
-              );
-            })}
-            <div
-              onClick={() => {
-                setIsShowCustomTime(true);
-                setIsShowTimeMenu(false);
-              }}
-              className="p-4 flex gap-4 hover:bg-[#898989]"
-            >
-              <AiOutlineBars className=" mr-3" size="20" />
-              <span className="text-[#e4e1e1]">Custom</span>
+    <>
+      {showNotif && (
+        <Notification
+          type="change-time"
+          onClose={() => {
+            setShowNotif(false);
+          }}
+          time={formatOfTime}
+        />
+      )}
+      <Dialog
+        open={isShowTimeMenu}
+        onClose={() => {
+          setIsShowTimeMenu(false);
+        }}
+      >
+        <div className="fixed inset-0 bg-black/10 z-1">
+          <DialogPanel className="rounded-lg absolute top-[60px] bottom-[60px] right-[50px] left-[50px] bg-[#676767] overflow-scroll">
+            <div className="text-[#f5a308] font-semibold">
+              {timeCtrs.map((timeCtr) => {
+                 const formatTime = () => {
+                   if (timeCtr.ms < 59_000) {
+                     return `${dayjs.utc(timeCtr.ms).format("s")}s+${timeCtr.i / 1000}`;
+                   }
+                   if (timeCtr.ms < 3_599_000) {
+                     return `${dayjs.utc(timeCtr.ms).format("m")}m+${timeCtr.i / 1000}`;
+                   }
+                   return `${dayjs.utc(timeCtr.ms).format("h")}h+${timeCtr.i / 1000}`;
+                 };
+                return (
+                  <TimeCtr
+                    timeCtr={timeCtr}
+                    selectTimeCtr={selectTimeCtr}
+                    key={timeCtr.id}
+                    setIsShowTimeMenu={setIsShowTimeMenu}
+                    setShowNotif={setShowNotif}
+                    formatTime={formatTime}
+                    setFormatOfTime={setFormatOfTime}
+                  />
+                );
+              })}
+              <div
+                onClick={() => {
+                  setIsShowCustomTime(true);
+                  setIsShowTimeMenu(false);
+                }}
+                className="p-4 flex gap-4 hover:bg-[#898989]"
+              >
+                <AiOutlineBars className=" mr-3" size="20" />
+                <span className="text-[#e4e1e1]">Custom</span>
+              </div>
             </div>
-          </div>
-        </DialogPanel>
-      </div>
-    </Dialog>
+          </DialogPanel>
+        </div>
+      </Dialog>
+    </>
   );
 }
